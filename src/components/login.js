@@ -8,7 +8,7 @@ function Login({ onLogin }) {
 
 const handleLogin = async () => {
   try {
-    const userCredential = await signInWithEmailAndPassword(
+    await signInWithEmailAndPassword(
       auth,
       email,
       password
