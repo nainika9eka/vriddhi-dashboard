@@ -1,70 +1,221 @@
-# Getting Started with Create React App
+# 🏆 Vriddhi Sports Fest Dashboard
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A real-time event operations dashboard for managing sports fixtures, live match scores, medical support details, and role-based administrative workflows.
 
-## Available Scripts
+---
 
-In the project directory, you can run:
+## 📌 Overview
 
-### `npm start`
+Vriddhi Sports Fest Dashboard is a web application designed to help event organizers efficiently manage sports events from a centralized platform.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+The dashboard enables authorized users to:
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- Manage fixtures and match schedules
+- Track live match scores in real time
+- Update match results
+- Coordinate medical support resources
+- Monitor event statistics through dashboard analytics
 
-### `npm test`
+The application uses Firebase Authentication for secure login, Cloud Firestore for real-time synchronization, and role-based access control to ensure secure operations.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+---
 
-### `npm run build`
+## ✨ Features
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Authentication & Security
+- Firebase Authentication
+- UID-based user management
+- Role-based access control
+- Firestore Security Rules
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Fixture Management
+- Create fixtures
+- Edit fixtures
+- Delete fixtures
+- Search fixtures
+- Filter fixtures by status and sport
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Match Tracking
+- Upcoming matches
+- Live matches
+- Completed matches
+- Real-time score updates
+- Match result management
 
-### `npm run eject`
+### Medical Support
+- Add medical support units
+- Update medical support details
+- Delete medical support entries
+- Sport-wise medical support tracking
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### Dashboard Analytics
+- Total fixtures
+- Live matches count
+- Upcoming matches count
+- Completed matches count
+- Sports overview
+- Venue overview
+- Medical support statistics
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+---
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## 👥 User Roles
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+| Role | Permissions |
+|--------|-------------|
+| Viewer | View dashboard, fixtures, scores, and medical support information |
+| Coordinator | Manage fixtures and medical support data |
+| Mentor | Manage fixtures and medical support data |
+| Core | Full administrative access |
 
-## Learn More
+---
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## 🛠️ Tech Stack
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- React
+- Firebase Authentication
+- Cloud Firestore
+- Firestore Security Rules
+- JavaScript (ES6+)
+- CSS
 
-### Code Splitting
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## 📂 Firestore Data Structure
 
-### Analyzing the Bundle Size
+### Users Collection
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+```txt
+users/{uid}
+  email: string
+  role: string
+```
 
-### Making a Progressive Web App
+Example:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+```json
+{
+  "email": "admin@example.com",
+  "role": "core"
+}
+```
 
-### Advanced Configuration
+### Fixtures Collection
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+```txt
+fixtures/{fixtureId}
+  sport: string
+  teamA: string
+  teamB: string
+  venue: string
+  date: string
+  status: string
+  scoreA: number
+  scoreB: number
+  winner: string
+```
 
-### Deployment
+### Medical Support Collection
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+```txt
+medical_support/{documentId}
+  sport: string
+  doctor: string
+  contact: string
+  location: string
+```
 
-### `npm run build` fails to minify
+---
+
+## 🔐 Access Control
+
+Role-based access is enforced using Firestore Security Rules.
+
+- Viewers have read-only access.
+- Coordinators, Mentors, and Core members can perform write operations.
+- Unauthorized users cannot modify event data.
+
+---
+
+## 🚀 Installation
+
+### Clone Repository
+
+```bash
+git clone https://github.com/<your-username>/vriddhi-dashboard.git
+cd vriddhi-dashboard
+```
+
+### Install Dependencies
+
+```bash
+npm install
+```
+
+### Configure Firebase
+
+Create a Firebase project and add your Firebase configuration inside:
+
+```txt
+src/firebase.js
+```
+
+Example:
+
+```javascript
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_AUTH_DOMAIN",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_STORAGE_BUCKET",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+```
+
+### Run Locally
+
+```bash
+npm start
+```
+
+Application runs at:
+
+```txt
+http://localhost:3000
+```
+
+---
+
+## 🌐 Deployment
+
+This project can be deployed using:
+
+- Vercel
+- Firebase Hosting
+- Netlify
+
+### Build Production Version
+
+```bash
+npm run build
+```
+
+---
+
+## 📈 Future Enhancements
+
+- Match notifications
+- Team management
+- Tournament brackets
+- Volunteer management
+- Attendance tracking
+- Export reports to PDF/Excel
+- Mobile responsive enhancements
+
+
+## 📄 License
+
+This project is intended for educational and event management purposes.
 
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
