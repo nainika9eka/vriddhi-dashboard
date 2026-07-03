@@ -340,3 +340,114 @@ button:hover {
 .inline-fixture-form button {
   background: #16a34a;
 }
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.section-heading h2,
+.section-heading p {
+  margin: 0;
+}
+
+.section-kicker {
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.announcement-composer {
+  border: 1px solid #334155;
+  background: #151515;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 18px;
+}
+
+.announcement-composer textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  background: #222;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 10px;
+  font-family: inherit;
+}
+
+.announcement-composer button {
+  margin-top: 10px;
+  background: #16a34a;
+}
+
+.announcement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.announcement-item {
+  background: #141414;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.announcement-content {
+  flex: 1;
+}
+
+.announcement-item p {
+  margin: 0;
+  color: #dbe4ef;
+  line-height: 1.5;
+}
+
+.announcement-item small {
+  display: block;
+  margin-top: 8px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.announcement-delete {
+  background: #7f1d1d;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+
+.empty-state {
+  border: 1px dashed #475569;
+  color: #94a3b8;
+  border-radius: 8px;
+  padding: 18px;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .dashboard-row {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .announcement-item {
+    flex-direction: column;
+  }
+
+  .announcement-delete {
+    align-self: flex-end;
+  }
+}

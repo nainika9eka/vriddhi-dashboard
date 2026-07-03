@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Login from "./components/login";
+import Announcements from "./components/Announcements";
 import "./App.css";
 import { db,auth } from "./firebase";
 import {
@@ -15,11 +16,14 @@ import {
 import { onAuthStateChanged, signOut } from "firebase/auth";
 
 function App() {
+  // Shared dashboard state used across fixtures, medical support, and announcements.
   const [firebaseFixtures, setFirebaseFixtures] = useState([]);
   const [openCard, setOpenCard] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [role, setRole] = useState("");
   const [openAddDay, setOpenAddDay] = useState(null);
+  const [announcements, setAnnouncements] = useState([]);
+  const [announcementText, setAnnouncementText] = useState("");
 
 const [inlineFixture, setInlineFixture] = useState({
   sport: "",
@@ -36,6 +40,8 @@ const [inlineFixture, setInlineFixture] = useState({
 const [dayFilter, setDayFilter] = useState("all");
 const [statusFilter, setStatusFilter] = useState("all");
   const [editingMedical, setEditingMedical]=useState(null);
+
+// Reads the logged-in user's role from Firestore using their Firebase Auth uid.
 const getRoleFromFirestore = async (uid) => {
   const userRef = doc(db, "users", uid);
   const userSnap = await getDoc(userRef);
@@ -46,6 +52,8 @@ const getRoleFromFirestore = async (uid) => {
 
   return "";
 };
+
+  // Realtime Firestore listeners keep fixtures, medical data, and announcements synced.
   useEffect(() => {
   const unsubscribeFixtures = onSnapshot(
   collection(db, "fixtures"),
@@ -89,10 +97,29 @@ const unsubscribeMedical = onSnapshot(
     );
   }
 );
+const unsubscribeAnnouncements = onSnapshot(
+  collection(db, "announcements"),
+  (snapshot) => {
+    const data = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    setAnnouncements(data);
+  },
+  (error) => {
+    console.error(
+      "Announcements realtime fetch failed:",
+      error.code,
+      error.message
+    );
+  }
+);
 
 return () => {
     unsubscribeFixtures();
     unsubscribeMedical();
+    unsubscribeAnnouncements();
   };
 }, []);
 useEffect(() => {
@@ -177,6 +204,53 @@ const deleteMedical = async (id) => {
     alert("Error deleting sport");
   }
 };
+const canManageAnnouncements = ["mentor", "core", "coordinator"].includes(role);
+
+const addAnnouncement = async () => {
+  if (!canManageAnnouncements) return;
+
+  const message = announcementText.trim();
+
+  if (!message) {
+    alert("Please enter an announcement");
+    return;
+  }
+
+  try {
+    const announcementData = {
+      message,
+      owner: role,
+      createdAt: new Date().toISOString()
+    };
+
+    const docRef = await addDoc(collection(db, "announcements"), announcementData);
+
+    setAnnouncements(prev => [
+      {
+        id: docRef.id,
+        ...announcementData
+      },
+      ...prev
+    ]);
+    setAnnouncementText("");
+  } catch (error) {
+    console.error(error);
+    alert(`Failed to publish announcement: ${error.code || error.message}`);
+  }
+};
+
+const deleteAnnouncement = async (id) => {
+  if (!canManageAnnouncements) return;
+
+  try {
+    await deleteDoc(doc(db, "announcements", id));
+    setAnnouncements(prev => prev.filter(item => item.id !== id));
+  } catch (error) {
+    console.error(error);
+    alert(`Failed to delete announcement: ${error.code || error.message}`);
+  }
+};
+
 const addMedicalSport = () => {
   const newSport = {
     id: Date.now().toString(),
@@ -283,6 +357,8 @@ const filteredFixtures = firebaseFixtures.filter((fixture) => {
 const liveMatchesCount = firebaseFixtures.filter(
   fixture => fixture.status === "LIVE"
 ).length;
+const visibleAnnouncements = [...announcements]
+  .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 console.log("Firebase Fixtures:", firebaseFixtures);
 
   return (
@@ -334,7 +410,7 @@ console.log("Firebase Fixtures:", firebaseFixtures);
   }}
 >
   <div className="dashboard-card" onClick={() => setPage("live")}>
-    <h3>Live Matches</h3>
+    <h3>🔴 Live Matches</h3>
     <h2>{liveMatchesCount}</h2>
   </div>
 
@@ -344,39 +420,24 @@ console.log("Firebase Fixtures:", firebaseFixtures);
   </div>
 
   <div className="dashboard-card" onClick={() => setPage("medical")}>
-    <h3>Medical Support</h3>
+    <h3>🚑 Medical Support</h3>
     <h2>{medicalData.length}</h2>
   </div>
 </div>
 )}
 
 {page === "dashboard" && (
-
 <div className="dashboard-row">
-
-  <div className="dashboard-section">
-    <h2>📢 Announcements</h2>
-
-    <ul>
-      <li>Football Finals at 4 PM</li>
-      <li>Volleyball venue changed</li>
-      <li>Medical team available near Main Ground</li>
-    </ul>
-  </div>
-
-  <div className="dashboard-section">
-    <h2>📊 Event Status</h2>
-
-    <p>Sports Running: 5</p>
-    <p>Volunteers On Duty: 18</p>
-    <p>Medical Alerts: 2</p>
-  </div>
-
+  <Announcements
+    visibleAnnouncements={visibleAnnouncements}
+    announcementText={announcementText}
+    setAnnouncementText={setAnnouncementText}
+    addAnnouncement={addAnnouncement}
+    deleteAnnouncement={deleteAnnouncement}
+    canManageAnnouncements={canManageAnnouncements}
+  />
 </div>
-
 )}
-
-
 
 {page === "fixtures" && (
 
